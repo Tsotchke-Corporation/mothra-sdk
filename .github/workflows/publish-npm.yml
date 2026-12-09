@@ -58,6 +58,6 @@ jobs:
           NPM_TAG: ${{ inputs.npm_tag }}
         run: |
           set -euo pipefail
-          TARBALL="$(ls dist/tsotchkecorp-mothra-*.tgz)"
+          TARBALL="$(realpath dist/tsotchkecorp-mothra-*.tgz)"
           test -f "$TARBALL"
           npm publish "$TARBALL" --tag "$NPM_TAG" --access public --provenance
