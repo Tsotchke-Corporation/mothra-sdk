@@ -1,0 +1,63 @@
+name: Publish @tsotchkecorp/mothra to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "GitHub Release tag containing the verified .tgz and SHA256SUMS.txt (e.g. v0.1.0)"
+        required: true
+        type: string
+      npm_tag:
+        description: "npm dist-tag (e.g. latest, next)"
+        required: false
+        default: "latest"
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-npm-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-npm:
+    name: Verify checksum and publish to npm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check NPM_TOKEN secret
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          test -n "$NPM_TOKEN" || { echo "ERROR: NPM_TOKEN secret is not configured on Tsotchke-Corporation/mothra-sdk" >&2; exit 1; }
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Download release artifacts and verify SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          mkdir -p dist
+          gh release download "$RELEASE_TAG" \
+            --repo "${{ github.repository }}" \
+            --pattern "*.tgz" \
+            --pattern "SHA256SUMS.txt" \
+            --dir dist
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Publish verified tarball to npm with provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TAG: ${{ inputs.npm_tag }}
+        run: |
+          set -euo pipefail
+          TARBALL="$(ls dist/tsotchkecorp-mothra-*.tgz)"
+          test -f "$TARBALL"
+          npm publish "$TARBALL" --tag "$NPM_TAG" --access public --provenance
