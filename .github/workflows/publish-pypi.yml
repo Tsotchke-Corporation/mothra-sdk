@@ -41,11 +41,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          gh release download -- "$RELEASE_TAG" \
+          gh release download \
             --repo "${{ github.repository }}" \
             --pattern "*.whl" \
             --pattern "SHA256SUMS.txt" \
-            --dir dist
+            --dir dist \
+            -- "$RELEASE_TAG"
           cd dist
           tr -d '\r' < SHA256SUMS.txt | grep -E '\.whl$' > WHEEL_SHA256SUMS.txt
           test -s WHEEL_SHA256SUMS.txt
