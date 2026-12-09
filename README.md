@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@tsotchkecorp/mothra"><img src="https://img.shields.io/npm/v/@tsotchkecorp/mothra.svg" alt="npm"></a>
+  <a href="https://pypi.org/project/mothra/"><img src="https://img.shields.io/pypi/v/mothra.svg" alt="PyPI"></a>
   <a href="https://github.com/Tsotchke-Corporation/mothra-sdk/releases"><img src="https://img.shields.io/github/v/release/Tsotchke-Corporation/mothra-sdk?include_prereleases" alt="GitHub Release"></a>
   <img src="https://img.shields.io/badge/wasm-2.7%20KiB-brightgreen.svg" alt="WASM core">
   <img src="https://img.shields.io/badge/dependencies-0-success.svg" alt="Zero dependencies">
@@ -41,9 +42,13 @@ Instead of relying on brittle heuristics, MoThRA enforces **fail-closed capacity
 npm install @tsotchkecorp/mothra
 ```
 
-### Python (Upcoming — Compiled Binary Wheels)
+### Python (PyPI — Compiled Native Extension)
 
-Pre-compiled platform wheels (`pip install mothra`) for macOS Apple Silicon (`arm64`) and Linux (`x86_64`) will be published alongside GitHub Releases in this repository.
+```bash
+pip install mothra
+```
+
+Pre-compiled native wheel (`mothra-0.1.0-cp312-cp312-macosx_11_0_arm64.whl`, zero runtime dependencies, zero C source in package) is live on [PyPI](https://pypi.org/project/mothra/) and attached to [GitHub Releases](https://github.com/Tsotchke-Corporation/mothra-sdk/releases). Linux `manylinux_x86_64` and additional Python version wheels will follow in `v0.1.1`.
 
 ---
 

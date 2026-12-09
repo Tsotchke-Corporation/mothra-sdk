@@ -17,6 +17,8 @@ All notable releases of the **MoThRA SDK** (`@tsotchkecorp/mothra` and binary di
   - `loadMothraPolicyWasm`, `peerCapabilitiesFromWebGPU`, `admitTileWithWasm`, `verifySixGateCertWithWasm`, `evaluateUpgradePromotionWithWasm`, `isHex64`, `decodeBlockMask`.
   - `reconcileCrdtTileReceipts` and `createPeerComputeScheduler`.
   - `planDistributedMoEShards`, `WebGPUExpertBufferPool`, `PeerComputeMoThRAHost`, and WGSL compute shaders (`WGSL_INT4_EXPERT_GEMV`, `WGSL_MOE_WEIGHTED_ACCUM`).
+- **Python Native Extension SDK (`mothra==0.1.0` on PyPI):**
+  - `mothra-0.1.0-cp312-cp312-macosx_11_0_arm64.whl` (`21 KB`, SHA-256: `254e78394a3495c9b7d72be4eb610e54ec1076aefb567efe3b77249c8ae9b8f4`), compiled native `mothra._core` extension (`-fvisibility=hidden`, exporting only `_PyInit__core`), zero runtime dependencies, and `mothra` CLI (`version`, `admit`, `ca-eval`).
 - **Public SDK Documentation & Licensing:**
   - `README.md`, `docs/API_REFERENCE.md`, `docs/ARCHITECTURE.md`, `SECURITY.md`, `LICENSE` (Apache-2.0), `LICENSE-BINARY` (Tsotchke Binary SDK License v1.0), and `NOTICE`.
 
