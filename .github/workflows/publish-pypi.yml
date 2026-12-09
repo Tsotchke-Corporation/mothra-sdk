@@ -1,0 +1,65 @@
+name: Publish mothra to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "GitHub Release tag containing verified .whl files and SHA256SUMS.txt (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pypi-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-pypi:
+    name: Verify checksums and publish wheels to PyPI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PYPI_API_TOKEN secret
+        env:
+          PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          test -n "$PYPI_API_TOKEN" || { echo "ERROR: PYPI_API_TOKEN secret is not configured on Tsotchke-Corporation/mothra-sdk" >&2; exit 1; }
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install twine
+        run: python3 -m pip install "twine>=5.1,<7"
+
+      - name: Download release wheels and enforce strict SHA-256 bijection
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh release download -- "$RELEASE_TAG" \
+            --repo "${{ github.repository }}" \
+            --pattern "*.whl" \
+            --pattern "SHA256SUMS.txt" \
+            --dir dist
+          cd dist
+          tr -d '\r' < SHA256SUMS.txt | grep -E '\.whl$' > WHEEL_SHA256SUMS.txt
+          test -s WHEEL_SHA256SUMS.txt
+          # Enforce strict 1-to-1 bijection between downloaded *.whl and WHEEL_SHA256SUMS.txt
+          ls -1 *.whl | sort > ACTUAL_WHEELS.txt
+          awk '{print $2}' WHEEL_SHA256SUMS.txt | sort > EXPECTED_WHEELS.txt
+          diff -u EXPECTED_WHEELS.txt ACTUAL_WHEELS.txt
+          sha256sum -c WHEEL_SHA256SUMS.txt
+          twine check *.whl
+
+      - name: Upload verified wheels to PyPI
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          twine upload --non-interactive dist/*.whl
