@@ -1,0 +1,42 @@
+TSOTCHKE BINARY SDK LICENSE (v1.0)
+Copyright (c) 2026 Tsotchke Corporation. All rights reserved.
+
+1. Grant of License (Free for Personal, Academic & Commercial Use)
+   Subject to compliance with this License, Tsotchke Corporation ("Licensor")
+   grants you a worldwide, non-exclusive, royalty-free, perpetual license
+   (terminable only upon your uncured material breach of this License) to
+   download, install, execute, and integrate the unmodified compiled MoThRA
+   binary artifacts distributed in this package ("Binaries") for personal,
+   academic, research, open-source mesh integration (including PeerCompute
+   and Exopute deployments), and commercial production use.
+
+2. Permitted Redistribution
+   You may redistribute unmodified Binaries as part of your software
+   applications, containers, CI/CD artifacts, open-source project bundles,
+   and standard package-registry or CDN mirrors (including npm and PyPI
+   mirrors), provided that this LICENSE-BINARY file and the accompanying
+   NOTICE file are retained intact.
+
+3. Restrictions
+   You may NOT:
+   (a) reverse engineer, decompile, disassemble, or otherwise attempt to derive
+       source code or underlying proprietary algorithms from the Binaries,
+       except to the minimum extent expressly permitted by applicable law;
+   (b) modify, patch, or create derivative binary works from the Binaries;
+   (c) repackage or resell the Binaries as a standalone competing commercial
+       model-serving or scheduling product whose primary value is reselling
+       the Binaries themselves;
+   (d) remove or obscure any copyright, trademark, or attribution notices.
+
+4. Ownership & Trademarks
+   Licensor retains all right, title, and interest in and to the Binaries and
+   all underlying intellectual property. "MoThRA", "Tsotchke", and the MoThRA
+   logo are trademarks of Tsotchke Corporation; no trademark license is granted
+   except as necessary for reasonable factual attribution.
+
+5. Disclaimer of Warranty & Limitation of Liability
+   THE BINARIES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+   FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL LICENSOR BE
+   LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM OR IN
+   CONNECTION WITH THE BINARIES OR THEIR USE.

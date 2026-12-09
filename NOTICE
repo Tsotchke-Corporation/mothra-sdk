@@ -1,0 +1,15 @@
+MoThRA SDK
+Copyright 2026 Tsotchke Corporation
+
+This distribution includes components under two distinct licenses:
+
+1. Public SDK Wrapper, TypeScript Declarations & Documentation (Apache-2.0):
+   - src/*.mjs, src/*.d.ts, README.md, docs/*, CHANGELOG.md
+   - Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+2. Compiled MoThRA Binary Artifacts (Tsotchke Binary SDK License v1.0):
+   - wasm/mothra_portable_policy.wasm and any compiled platform wheels (.whl)
+   - Licensed under the Tsotchke Binary SDK License v1.0 (see LICENSE-BINARY).
+
+Trademarks:
+"MoThRA", "Tsotchke", and the MoThRA logo are trademarks of Tsotchke Corporation.
