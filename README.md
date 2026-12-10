@@ -50,7 +50,7 @@ npm install @tsotchkecorp/mothra
 pip install mothra
 ```
 
-Pre-compiled native wheel (`mothra-0.2.0-cp312-cp312-macosx_11_0_arm64.whl`, zero runtime dependencies, zero C source in package) is published to [PyPI](https://pypi.org/project/mothra/) and attached to [GitHub Releases](https://github.com/Tsotchke-Corporation/mothra-sdk/releases).
+Pre-compiled native wheels for **macOS Apple Silicon (`macosx_11_0_arm64`)** and **Linux x86_64 (`manylinux2014_x86_64` / `manylinux1_x86_64`)** across **Python 3.10–3.14** (`10` audited wheels, zero runtime dependencies, zero C source in packages) are published to [PyPI](https://pypi.org/project/mothra/) and attached to [GitHub Releases](https://github.com/Tsotchke-Corporation/mothra-sdk/releases).
 
 ---
 

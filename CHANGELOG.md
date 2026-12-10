@@ -4,6 +4,27 @@ All notable releases of the **MoThRA SDK** (`@tsotchkecorp/mothra`, `mothra` on 
 
 ---
 
+## [0.2.1] — 2026-12-10
+
+### Added
+- **Multi-Platform Python Wheels (`mothra==0.2.1` on PyPI, `requires-python >= 3.10`):**
+  - Expanded PyPI distribution from single-interpreter macOS cp312 to **10 verified native wheels** covering **Python 3.10, 3.11, 3.12, 3.13, and 3.14** across **macOS Apple Silicon (`macosx_11_0_arm64`)** and **Linux x86_64 (`manylinux1_x86_64` / `manylinux2014_x86_64` / `manylinux_2_17_x86_64` / `manylinux_2_5_x86_64`)**:
+    - `mothra-0.2.1-cp310-cp310-macosx_11_0_arm64.whl` — SHA-256: `eee66258fc3e0d61b262e1594c5695a44f1ed858a090993793443708eacfbab8`
+    - `mothra-0.2.1-cp311-cp311-macosx_11_0_arm64.whl` — SHA-256: `2fb041f088b78ea4a33aa230505244c07d3d2add5de4cea4f3b476856dc7ea3e`
+    - `mothra-0.2.1-cp312-cp312-macosx_11_0_arm64.whl` — SHA-256: `b6fe7f7cf9f36362c4deeaa66bae78c6558e42fc050b3cc535e5f16dca4e02a1`
+    - `mothra-0.2.1-cp313-cp313-macosx_11_0_arm64.whl` — SHA-256: `1e289da9c6695f13e23be26cd0fd9d5af4da1fe069358a60922c62f474c05633`
+    - `mothra-0.2.1-cp314-cp314-macosx_11_0_arm64.whl` — SHA-256: `cb6deeb604a980fdd0c2ea9601e3fc5a496482d5631f095a1446784767d93ddf`
+    - `mothra-0.2.1-cp310-cp310-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl` — SHA-256: `c21d50b0a1b11f1c53f0d6988c3734c740dcde8b832070e55455b9faf1f49db1`
+    - `mothra-0.2.1-cp311-cp311-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl` — SHA-256: `26695c37adabe58f20de1031d001b538c78651ae457f507bd526b8227feb3fa5`
+    - `mothra-0.2.1-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl` — SHA-256: `0d9d2d6c962ccc7aec27d53625db2c2b2d751e4fe8da981eecaf1e4af55c427b`
+    - `mothra-0.2.1-cp313-cp313-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl` — SHA-256: `5b3207d6bb5b981702ccdee82192c480e94a3304b6d7062a1e1416f9d9baae07`
+    - `mothra-0.2.1-cp314-cp314-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl` — SHA-256: `9bd3473cf7901872cbed5bfa6c5718e076694413d3e06a81f0cfb405b9f78be2`
+  - Every macOS wheel is verified `LC_BUILD_VERSION minos=11.0`, exporting only `_PyInit__core` (symtab + dyld export trie), `0` local symbols, `0` `LC_RPATH`, linking only `/usr/lib/libSystem.B.dylib`.
+  - Every Linux wheel is compiled and `auditwheel`-repaired in official `manylinux2014_x86_64` with `-Wl,--strip-all -Wl,--exclude-libs,ALL -Wl,--as-needed -fno-math-errno`, `0` `.symtab`, `0` `RPATH`/`RUNPATH`, and `0` shared library (`DT_NEEDED`) dependencies.
+  - All `10 / 10` wheels passed fail-closed cross-platform binary/metadata/license/`RECORD`/leak audits and isolated virtual environment `pytest` verification.
+
+---
+
 ## [0.2.0] — 2026-12-09
 
 ### Added
