@@ -19,4 +19,5 @@ binary against the published SHA-256 digests before deploying to production.
 
 | Version | Supported |
 | --- | --- |
+| `0.2.x` | Yes |
 | `0.1.x` | Yes |

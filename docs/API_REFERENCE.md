@@ -1,6 +1,6 @@
-# MoThRA SDK API Reference (`@tsotchkecorp/mothra` v0.1.0)
+# MoThRA SDK API Reference (`@tsotchkecorp/mothra` & `mothra` v0.2.0)
 
-This document covers every public export from `@tsotchkecorp/mothra`. Full TypeScript declarations are bundled in `src/index.d.ts`.
+This document covers every public export from `@tsotchkecorp/mothra` (ESM + strict TypeScript declarations in `src/index.d.ts`) and its matching pure-stdlib + native-extension Python counterpart (`mothra==0.2.0`).
 
 ---
 
@@ -147,3 +147,85 @@ Ready-to-compile WebGPU WGSL compute shader strings for INT4-g32 affine expert G
 | `caEdgeConductanceRaw` | `(linkTierWeight: number, bwMbps: number, rttMs: number)` | `number` (conductance $\ge 0$) |
 | `caMigrationPotentialRaw` | `(srcPressure: number, dstPressure: number, coactAffinity: number, srcGravity: number, dstGravity: number, slabMb: number, bwMbps: number, alpha: number, beta: number, gamma: number, delta: number)` | `number` (migration potential) |
 | `caShouldMigrateRaw` | `(potential: number, hysteresis: number, dstOnline: number, cooldownTicks: number, slabBytes: bigint, dstHeadroomBytes: bigint, dstPressure: number, deltaPressure: number, maxPressure: number)` | `number` (`1` = migrate, `0` = hold) |
+
+---
+
+## 7. Declarative Hardware-Bandwidth-Derived Placement *(v0.2.0)*
+
+Zero-dependency fail-closed placement rules (`src/serving_policy.mjs` / `mothra.placement`).
+
+### Constants & Types
+- **`DECLARATIVE_PLACEMENT_SCHEMA`** = `"mothra.declarative_placement.v1"`
+- **`ExecutionPhase`**: `PREFILL` (`"prefill"`), `DECODE` (`"decode"`)
+- **`CapacityTier`**: `FITS_HBM` (`"fits_hbm"`), `HBM_PLUS_DRAM` (`"hbm_plus_dram"`), `OUT_OF_CORE_NVME` (`"out_of_core_nvme"`)
+- **`LoadMode`**: `HBM_RESIDENT` (`"hbm_resident"`), `DRAM_PINNED` (`"dram_pinned"`), `PCIE_DEMAND_STREAM` (`"pcie_demand_stream"`), `NVME_MMAP_DEMAND` (`"nvme_mmap_demand"`), `CPU_OFFLOAD_COMPUTE` (`"cpu_offload_compute"`)
+- **`DeclarativePlacementError`**: Thrown/raised fail-closed on invalid bandwidths, physical tier contradictions, budget overflows, or tampered plans.
+
+### Functions
+- **`classifyCapacityTier(bandwidths, totalModelBytes, opts?)`** *(Python: `MeasuredHardwareBandwidths.classify_capacity_tier(...)`)* — derives `fits_hbm`, `hbm_plus_dram`, or `out_of_core_nvme` from usable HBM (`floor(hbm_capacity * hbm_safety_fraction) - kv_and_activation_reserve_bytes`), DRAM, and optional NVMe capacities. Fails closed if `totalModelBytes` exceeds combined HBM + DRAM + NVMe capacity or reserve exceeds safe HBM budget.
+- **`deriveDeclarativePlacement(opts)`** *(Python: `derive_declarative_placement(...)`)* — derives per-layer dense and expert `LoadMode` placement using measured HBM/DRAM/PCIe/NVMe bandwidths, execution phase (`prefill` vs. `decode`), and an optional `[0.0, 1.0]` `gpuExpertsRatio` / `gpu_experts_ratio` dial. Fails closed if a caller declares a tighter `capacityTier` than physically feasible or requests more GPU expert slots than remaining HBM allows.
+- **`validateDeclarativePlacementPlan(plan)`** *(Python: `validate_declarative_placement_plan(plan)`)* — fail-closed invariant checker verifying schema, HBM budget compliance, contiguous layer indexing, per-layer expert slot conservation, `HBM_RESIDENT` consistency, and aggregate totals.
+
+---
+
+## 8. Bandwidth-Ceiling & Synthetic-Timing Sanity Gate *(v0.2.0)*
+
+Fail-closed benchmark gate (`src/serving_policy.mjs` / `mothra.bench_gate`) rejecting synthetic microsecond timings, invalid wall times, throughput exceeding physical bandwidth ceilings, and unverified sampling lossless claims.
+
+### Constants & Functions
+- **`DEFAULT_MAX_PLAUSIBLE_TPS`** = `10000.0`
+- **`DEFAULT_MIN_PLAUSIBLE_WALL_SEC`** = `1e-3`
+- **`computeBandwidthCeilingTps(hardwareBandwidthGbps, activeBytesPerToken)`** *(Python: `compute_bandwidth_ceiling_tps(...)`)* — returns `(hardwareBandwidthGbps * 1e9) / activeBytesPerToken`; fails closed on non-finite or `<= 0` inputs.
+- **`benchmarkGateFromTrace(trace, opts?)`** *(Python: `benchmark_gate_from_trace(...)`)* — validates required trace fields (`verifier.available`, `performance.*`), enforces physical hardware bandwidth ceiling (`hardwareBandwidthGbps` + `activeBytesPerToken`) and minimum wall-time floor (`minPlausibleWallSec`, unless `allowSyntheticTiming: true`), and integrates `evaluateLosslessClaim`.
+- **`requireBenchmarkGate(trace, opts?)`** *(Python: `require_benchmark_gate(...)`)* — calls `benchmarkGateFromTrace` and throws/raises with detailed `missing=...; sanity=...; claim=...` diagnostics when `ok` is `false`.
+
+---
+
+## 9. Leviathan Speculative Rejection Sampling & Lossless Claim Discipline *(v0.2.0)*
+
+Exact distribution-preserving speculative rejection sampling (`arXiv:2211.17192`) and fail-closed lossless claim governance (`src/serving_policy.mjs` / `mothra.spec_decode`).
+
+### Constants
+- **`DECODE_MODE`**: `GREEDY` (`"greedy"`), `SAMPLING` (`"sampling"`) *(Python: `DECODE_MODE_GREEDY`, `DECODE_MODE_SAMPLING`)*
+- **`ACCEPTANCE_MODE`**: `EXACT` (`"exact"`), `GREEDY` (`"greedy"`), `TARGET_DISTRIBUTION` (`"target_distribution"`)
+- **`CLAIM_SCOPE`**: `GREEDY_EQUIVALENCE` (`"greedy_equivalence"`), `TARGET_DISTRIBUTION` (`"target_distribution"`), `REFUSED` (`"refused"`)
+
+### Functions
+- **`evaluateLosslessClaim(opts?)`** *(Python: `evaluate_lossless_claim(...)`)* — scopes greedy exact decode to `"greedy_equivalence"`; refuses sampling lossless claims unless `acceptanceMode === "target_distribution"` AND `speculativeSamplingVerified === true`.
+- **`validateProbabilityDistribution(dist, opts?)`** *(Python: `validate_probability_distribution(...)`)* — fail-closed validation (non-negative integer token IDs, finite probabilities, sum within `tol` of `1.0`) with order-independent sorted-key renormalization.
+- **`computeResidualDistribution(targetProbs, draftProbs, opts?)`** *(Python: `compute_residual_distribution(...)`)* — computes normalized positive residual `max(0, p - q) / sum(max(0, p - q))`; fails closed if positive mass is zero.
+- **`sampleFromDistribution(dist, u, opts?)`** *(Python: `sample_from_distribution(...)`)* — deterministic inverse-CDF draw for `u in [0, 1)`.
+- **`speculativeRejectionSampleChunk(draftTokenIds, draftProbs, targetProbs, opts?)`** *(Python: `speculative_rejection_sample_chunk(...)`)* — accepts draft token `x` with probability `min(1, p(x) / q(x))`, handles float64 ULP boundary drift (`max_diff <= 1e-12`), samples residual on first rejection, and draws optional bonus token from `targetProbs[k]` when all `k` tokens accept. Supports deterministic `seed` or injected `rng`.
+- **`runSpeculativeSamplingDecode(draftDistFn, targetDistFn, promptTokenIds, opts?)`** *(Python: `run_speculative_sampling_decode(...)`)* — multi-step Leviathan decode loop producing a verified `target_distribution` result.
+
+---
+
+## 10. Skew-Gated Selective Hotset Pinning *(v0.2.0)*
+
+Per-layer MoE hotset planner with hard dynamic LRU headroom and canonical SHA-256 tamper verification (`src/serving_policy.mjs` / `mothra.hotset`).
+
+### Constants & Functions
+- **`SKEW_GATED_HOTSET_PLAN_SCHEMA`** = `"mothra.skew_gated_hotset_plan.v1"`
+- **`DEFAULT_SKEW_GATED_POLICY`** *(Python: `SkewGatedHotsetPolicy`)*:
+  - `minGini` / `min_gini`: `0.65`
+  - `maxNormalizedEntropy` / `max_normalized_entropy`: `0.80`
+  - `minDynamicSlotFraction` / `min_dynamic_slot_fraction`: `0.35`
+  - `minDynamicTopKMultiple` / `min_dynamic_topk_multiple`: `2`
+  - `minOosHitLiftOverLru` / `min_oos_hit_lift_over_lru`: `0.0`
+  - `maxPinFraction` / `max_pin_fraction`: `0.65`
+  - `internalFitFraction` / `internal_fit_fraction`: `0.60`
+- **`simulateLayerPinnedLru(layerSelections, opts)`** *(Python: `simulate_layer_pinned_lru(...)`)* — exact single-layer simulation of permanently pinned experts + dynamic LRU over `[T][K]` routing selections.
+- **`buildSkewGatedHotsetPlan(opts)`** *(Python: `build_skew_gated_hotset_plan(...)`)* — fits strictly on `[0, trainTokenCount)` with internal warm-started chronological `fit -> cal` calibration, enforces `min_dynamic_slots = max(min_dynamic_topk_multiple * top_k, ceil(C * min_dynamic_slot_fraction))`, and attaches self-verifying `plan_sha256` (`canonicalSha256` / `canonical_sha256`).
+- **`validateSkewGatedHotsetPlan(plan)`** *(Python: `validate_skew_gated_hotset_plan(plan)`)* — fail-closed validator rejecting any schema mismatch, dynamic headroom breach, gate-rule violation, summary inconsistency, or `plan_sha256` tampering.
+
+---
+
+## 11. Python CLI (`mothra`)
+
+| Subcommand | Description |
+| --- | --- |
+| `mothra version` | Print installed `mothra` SDK version JSON. |
+| `mothra admit` | Run fail-closed native tile VRAM & buffer admission (`exit 0` admitted, `exit 2` blocked). |
+| `mothra ca-eval` | Evaluate cellular-automata edge conductance, migration potential, and migration admission. |
+| `mothra placement` *(v0.2.0)* | Derive a declarative hardware-bandwidth placement plan JSON (`exit 2` on fail-closed violation). |
+| `mothra bench-gate` *(v0.2.0)* | Run bandwidth-ceiling, synthetic-timing, and claim-discipline verification on a trace JSON (`exit 0` pass, `exit 2` fail). |

@@ -1,6 +1,32 @@
 # Changelog
 
-All notable releases of the **MoThRA SDK** (`@tsotchkecorp/mothra` and binary distributions) are documented here.
+All notable releases of the **MoThRA SDK** (`@tsotchkecorp/mothra`, `mothra` on PyPI, and binary distributions) are documented here.
+
+---
+
+## [0.2.0] — 2026-12-09
+
+### Added
+- **Zero-Dependency Serving Policy Primitives (Exact JS/TS + Python Parity):**
+  - **Declarative Hardware-Bandwidth-Derived Placement:** `DECLARATIVE_PLACEMENT_SCHEMA`, `ExecutionPhase`, `CapacityTier` (`fits_hbm`, `hbm_plus_dram`, `out_of_core_nvme`), `LoadMode`, `classifyCapacityTier` / `MeasuredHardwareBandwidths.classify_capacity_tier`, `deriveDeclarativePlacement` / `derive_declarative_placement`, and `validateDeclarativePlacementPlan` / `validate_declarative_placement_plan` with fail-closed physical capacity bounds and a single `[0, 1]` `gpu_experts_ratio` dial.
+  - **Bandwidth-Ceiling & Synthetic-Timing Benchmark Sanity Gate:** `DEFAULT_MAX_PLAUSIBLE_TPS`, `DEFAULT_MIN_PLAUSIBLE_WALL_SEC`, `computeBandwidthCeilingTps` / `compute_bandwidth_ceiling_tps`, `benchmarkGateFromTrace` / `benchmark_gate_from_trace`, and `requireBenchmarkGate` / `require_benchmark_gate` — fail-closed against synthetic microsecond timings, NaN/Inf/negative wall times, and throughput exceeding hardware bandwidth ceilings.
+  - **Leviathan et al. (arXiv:2211.17192) Speculative Rejection Sampling & Lossless Claim Discipline:** `DECODE_MODE`, `ACCEPTANCE_MODE`, `CLAIM_SCOPE`, `evaluateLosslessClaim` / `evaluate_lossless_claim`, `validateProbabilityDistribution` / `validate_probability_distribution`, `computeResidualDistribution` / `compute_residual_distribution`, `sampleFromDistribution` / `sample_from_distribution`, `speculativeRejectionSampleChunk` / `speculative_rejection_sample_chunk`, and `runSpeculativeSamplingDecode` / `run_speculative_sampling_decode` — with exact `min(1, p/q)` rejection sampling, order-independent renormalization, float64 ULP boundary handling, deterministic PRNG seeds, and fail-closed sampling claim discipline.
+  - **Skew-Gated Selective Hotset Pinning:** `SKEW_GATED_HOTSET_PLAN_SCHEMA`, `DEFAULT_SKEW_GATED_POLICY` / `SkewGatedHotsetPolicy`, `simulateLayerPinnedLru` / `simulate_layer_pinned_lru`, `buildSkewGatedHotsetPlan` / `build_skew_gated_hotset_plan`, and `validateSkewGatedHotsetPlan` / `validate_skew_gated_hotset_plan` — enforcing hard dynamic LRU headroom `max(min_dynamic_topk_multiple * top_k, ceil(C * min_dynamic_slot_fraction))`, zero held-out leakage internal chronological fit/cal splitting, and browser/Node-compatible pure-JS & stdlib-Python canonical SHA-256 digests.
+- **JavaScript / TypeScript SDK (`@tsotchkecorp/mothra@0.2.0`):**
+  - Added `src/serving_policy.mjs` (re-exported from `src/index.mjs`, fully typed under `tsc --strict` in `src/index.d.ts`, zero Node-only imports so it runs identically in browsers and Node.js >= 20).
+  - Added `test/mothra_v020_policy.test.mjs` covering all four new subsystems (including 10,000-trial statistical Leviathan distribution test, float64 ULP boundary drift, synthetic timing rejection, tier contradiction checks, and SHA-256 tamper rejection).
+- **Python Native Extension SDK (`mothra==0.2.0` on PyPI):**
+  - `mothra-0.2.0-cp312-cp312-macosx_11_0_arm64.whl` (`45.0 KB`, SHA-256: `f09d4c3d33aa5cb207ade5574c04eaa8f08c70d806837c58a6f59ab2573029e0`), retaining the `-fvisibility=hidden` + `-Wl,-x` compiled `mothra._core` extension exporting only `_PyInit__core` (`0` local symbols, `0` `LC_RPATH`), with zero runtime dependencies.
+  - Added pure-stdlib modules `mothra/placement.py`, `mothra/bench_gate.py`, `mothra/spec_decode.py`, and `mothra/hotset.py`, all re-exported cleanly from `mothra`.
+  - Extended `mothra` CLI with `placement` and `bench-gate` subcommands alongside `version`, `admit`, and `ca-eval`.
+- **Public Documentation & Benchmarks:**
+  - Added [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) documenting verified 3-model MoE routing skew, transition-reuse prefetch, and skew-gated hotset pinning benchmarks (`OLMoE-1B-7B`, `Qwen3.6-35B-A3B`, `384-Expert Top-8 MoE (60L x 384E)`).
+  - Updated `README.md`, `docs/API_REFERENCE.md`, and `docs/ARCHITECTURE.md` for `v0.2.0`.
+
+### Verification
+- **`12 / 12` PASS** on Node.js 24 (`node --test test/*.test.mjs`) + strict TypeScript check (`tsc --noEmit --strict src/index.d.ts`).
+- **`13 / 13` PASS** on Python 3.12 (`pytest` executed directly against the built `.whl`, including CLI tests, RFC 8785 cross-language JS <-> Python SHA-256 round-trip parity, and zero-third-party AST verification).
+- Fail-closed export & wheel leak-gate verification (`0` leak violations across `public-sdk/`, npm tarball, and `.whl`; `0` C source files in published packages; byte-for-byte license parity verified).
 
 ---
 
